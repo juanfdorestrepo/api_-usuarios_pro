@@ -1,0 +1,273 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Dashboard - API Usuarios Pro</title>
+    <link rel="stylesheet" href="css/dashboard.css">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+</head>
+<body>
+    <!-- Navbar -->
+    <nav class="navbar">
+        <div class="container">
+            <div class="logo">
+                <h1>👥 API Usuarios Pro</h1>
+            </div>
+            <div class="nav-right">
+                <span id="usuario" class="usuario"></span>
+                <span id="ultimaActualizacion" class="ultima-actualizacion"></span>
+                <button class="btn btn-logout" onclick="logout()" title="Cerrar sesión">
+                    🚪 Cerrar Sesión
+                </button>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Container de notificaciones -->
+    <div id="notificaciones" class="notificaciones"></div>
+
+    <div class="container main-content">
+        <!-- Panel de Estadísticas -->
+        <div class="stats-panel">
+            <div class="stat-card">
+                <div class="stat-icon">👥</div>
+                <div class="stat-content">
+                    <h3 id="totalUsuarios">0</h3>
+                    <p>Usuarios Total</p>
+                </div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-icon">📝</div>
+                <div class="stat-content">
+                    <h3 id="totalAuth">0</h3>
+                    <p>Usuarios Registrados</p>
+                </div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-icon">🎂</div>
+                <div class="stat-content">
+                    <h3 id="edadPromedio">0</h3>
+                    <p>Edad Promedio</p>
+                </div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-icon">📊</div>
+                <div class="stat-content">
+                    <h3 id="edadMayor">0</h3>
+                    <p>Mayor Edad</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- Panel de Bienvenida -->
+        <section class="card welcome-card full-width">
+            <h2>Bienvenido 👋</h2>
+            <p id="welcomeText"></p>
+        </section>
+
+        <!-- Gráficos -->
+        <section class="card full-width">
+            <h2>📊 Gráficos y Análisis</h2>
+            <div class="charts-container">
+                <div class="chart-box">
+                    <canvas id="edadChart"></canvas>
+                </div>
+                <div class="chart-box">
+                    <canvas id="distribucionChart"></canvas>
+                </div>
+            </div>
+        </section>
+
+        <!-- Búsqueda y Filtros Avanzados -->
+        <section class="card full-width">
+            <h2>🔍 Búsqueda y Filtros</h2>
+            <div class="search-filters">
+                <div class="search-box">
+                    <input type="text" id="busqueda" placeholder="Buscar por nombre o email..." onkeyup="filtrarUsuarios()">
+                </div>
+                <div class="filters-box">
+                    <label>Edad mín:</label>
+                    <input type="number" id="edadMin" min="0" max="150" onchange="filtrarUsuarios()">
+
+                    <label>Edad máx:</label>
+                    <input type="number" id="edadMax" min="0" max="150" onchange="filtrarUsuarios()">
+
+                    <label>Dominio email:</label>
+                    <select id="dominioEmail" onchange="filtrarUsuarios()">
+                        <option value="">Todos</option>
+                    </select>
+                </div>
+                <div class="button-box">
+                    <button class="btn btn-primary" onclick="cargarUsuarios()">🔄 Actualizar</button>
+                    <button class="btn btn-primary" onclick="exportarCSV()">📥 CSV</button>
+                    <button class="btn btn-primary" onclick="exportarJSON()">📥 JSON</button>
+                    <button class="btn btn-primary" onclick="imprimirDatos()">🖨️ Imprimir</button>
+                </div>
+            </div>
+        </section>
+
+        <!-- Crear Usuario -->
+        <section class="card">
+            <h2>➕ Crear Usuario</h2>
+            <form id="createUserForm">
+                <div class="form-group">
+                    <label for="nombre">Nombre:</label>
+                    <input type="text" id="nombre" placeholder="Ej: Juan Pérez" onchange="validarNombre()" required>
+                    <span class="error-msg" id="nombreError"></span>
+                </div>
+
+                <div class="form-group">
+                    <label for="email">Email:</label>
+                    <input type="email" id="email" placeholder="Ej: juan@example.com" onchange="validarEmail()" required>
+                    <span class="error-msg" id="emailError"></span>
+                </div>
+
+                <div class="form-group">
+                    <label for="edad">Edad:</label>
+                    <input type="number" id="edad" placeholder="Ej: 25" min="1" max="150" onchange="validarEdad()" required>
+                    <span class="error-msg" id="edadError"></span>
+                </div>
+
+                <button type="submit" class="btn btn-success">Crear Usuario</button>
+            </form>
+            <div id="createMensaje" class="mensaje"></div>
+        </section>
+
+        <!-- Tabla de Usuarios -->
+        <section class="card full-width">
+            <div class="card-header">
+                <h2>📋 Lista de Usuarios</h2>
+                <div class="card-actions">
+                    <span id="usuariosCount" class="usuario-count">0 usuarios</span>
+                    <select id="itemsPerPage" onchange="cambiarPaginacion()" class="pagination-select">
+                        <option value="10">10 por página</option>
+                        <option value="25">25 por página</option>
+                        <option value="50">50 por página</option>
+                    </select>
+                </div>
+            </div>
+
+            <div class="table-responsive">
+                <table class="usuarios-table">
+                    <thead>
+                        <tr>
+                            <th onclick="ordenar('id')">ID 🔼</th>
+                            <th onclick="ordenar('nombre')">Nombre 🔼</th>
+                            <th onclick="ordenar('email')">Email 🔼</th>
+                            <th onclick="ordenar('edad')">Edad 🔼</th>
+                        </tr>
+                    </thead>
+                    <tbody id="usuariosList"></tbody>
+                </table>
+            </div>
+
+            <!-- Paginación -->
+            <div class="pagination" id="pagination"></div>
+        </section>
+
+        <!-- Panel de Reportes -->
+        <section class="card full-width">
+            <h2>📈 Reportes</h2>
+            <div class="reportes-container">
+                <div class="reporte-item">
+                    <h4>👥 Por Edad</h4>
+                    <div id="reportePorEdad" class="reporte-content"></div>
+                </div>
+                <div class="reporte-item">
+                    <h4>📊 Estadísticas</h4>
+                    <div id="reporteEstadisticas" class="reporte-content"></div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Panel de Información -->
+        <section class="card full-width info-card">
+            <h2>ℹ️ Información</h2>
+            <div class="info-content">
+                <p>📌 <strong>Base de Datos:</strong> SQLite (usuarios.db)</p>
+                <p>🔒 <strong>Seguridad:</strong> Contraseñas hasheadas con SHA-256</p>
+                <p>🌐 <strong>API:</strong> RESTful con Go</p>
+                <p>💾 <strong>Tablas:</strong> usuarios, usuarios_auth</p>
+                <p>📱 <strong>Interfaz:</strong> Responsiva y moderna</p>
+                <p>⚙️ <strong>Auto-actualización:</strong> Cada 30 segundos</p>
+            </div>
+        </section>
+    </div>
+
+    <script src="js/dashboard.js"></script>
+</body>
+</html>
+            <!-- Panel de Bienvenida -->
+            <section class="card welcome-card full-width">
+                <h2>Bienvenido 👋</h2>
+                <p id="welcomeText"></p>
+            </section>
+
+            <!-- Búsqueda y Filtros -->
+            <section class="card full-width">
+                <h2>🔍 Buscar Usuarios</h2>
+                <div class="search-box">
+                    <input 
+                        type="text" 
+                        id="busqueda" 
+                        placeholder="Buscar por nombre o email..." 
+                        onkeyup="filtrarUsuarios()"
+                    >
+                    <button class="btn btn-primary" onclick="cargarUsuarios()">Actualizar</button>
+                </div>
+            </section>
+
+            <!-- Crear Usuario -->
+            <section class="card">
+                <h2>➕ Crear Usuario</h2>
+                <form id="createUserForm">
+                    <div class="form-group">
+                        <label for="nombre">Nombre:</label>
+                        <input type="text" id="nombre" placeholder="Ej: Juan Pérez" required>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="email">Email:</label>
+                        <input type="email" id="email" placeholder="Ej: juan@example.com" required>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="edad">Edad:</label>
+                        <input type="number" id="edad" placeholder="Ej: 25" min="1" max="150" required>
+                    </div>
+
+                    <button type="submit" class="btn btn-success">Crear Usuario</button>
+                </form>
+                <div id="createMensaje" class="mensaje"></div>
+            </section>
+
+            <!-- Lista de Usuarios -->
+            <section class="card full-width">
+                <div class="card-header">
+                    <h2>📋 Lista de Usuarios</h2>
+                    <div class="card-actions">
+                        <span id="usuariosCount" class="usuario-count">0 usuarios</span>
+                        <button class="btn btn-primary" onclick="cargarUsuarios()">🔄 Actualizar</button>
+                    </div>
+                </div>
+                <div id="usuariosList" class="usuarios-list"></div>
+            </section>
+
+            <!-- Panel de Información -->
+            <section class="card full-width info-card">
+                <h2>ℹ️ Información</h2>
+                <div class="info-content">
+                    <p>📌 <strong>Base de Datos:</strong> SQLite (usuarios.db)</p>
+                    <p>🔒 <strong>Seguridad:</strong> Contraseñas hasheadas con SHA-256</p>
+                    <p>🌐 <strong>API:</strong> RESTful con Go</p>
+                    <p>💾 <strong>Tablas:</strong> usuarios, usuarios_auth</p>
+                    <p>📱 <strong>Interfaz:</strong> Responsiva y moderna</p>
+                </div>
+            </section>
+        </div>
+    </div>
+
+    <script src="js/dashboard.js"></script>
+</body>
+</html>

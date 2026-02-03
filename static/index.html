@@ -1,0 +1,121 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>API Usuarios Pro - Gestión de Usuarios</title>
+    <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+    <!-- Navegación -->
+    <nav class="navbar">
+        <div class="container">
+            <div class="logo">
+                <h1>👥 API Usuarios Pro</h1>
+            </div>
+            <ul class="nav-links">
+                <li><a href="#inicio">Inicio</a></li>
+                <li><a href="#caracteristicas">Características</a></li>
+                <li><a href="#api">API</a></li>
+                <li><a href="register.html" class="btn-nav btn-register">Registrarse</a></li>
+                <li><a href="login.html" class="btn-nav">Iniciar Sesión</a></li>
+            </ul>
+        </div>
+    </nav>
+
+    <!-- Hero Section -->
+    <section id="inicio" class="hero">
+        <div class="container">
+            <div class="hero-content">
+                <h2>Gestión de Usuarios Simplificada</h2>
+                <p>API RESTful profesional para administrar usuarios con MySQL</p>
+                <div class="hero-buttons">
+                    <button class="btn btn-primary" onclick="window.location.href='login.html'">Iniciar Sesión</button>
+                    <button class="btn btn-secondary" onclick="window.location.href='register.html'">Registrarse</button>
+                </div>
+            </div>
+            <div class="hero-image">
+                <div class="api-icon">🚀</div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Características -->
+    <section id="caracteristicas" class="features">
+        <div class="container">
+            <h2>Características</h2>
+            <div class="features-grid">
+                <div class="feature-card">
+                    <div class="feature-icon">⚡</div>
+                    <h3>Rápido y Eficiente</h3>
+                    <p>Endpoints optimizados para máximo rendimiento</p>
+                </div>
+                <div class="feature-card">
+                    <div class="feature-icon">🔒</div>
+                    <h3>Seguro</h3>
+                    <p>Conexiones seguras a MySQL con validación de datos</p>
+                </div>
+                <div class="feature-card">
+                    <div class="feature-icon">📊</div>
+                    <h3>Escalable</h3>
+                    <p>Arquitectura profesional preparada para crecer</p>
+                </div>
+                <div class="feature-card">
+                    <div class="feature-icon">🛠️</div>
+                    <h3>Fácil de Usar</h3>
+                    <p>Interfaz intuitiva para gestionar usuarios</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Sección API -->
+    <section id="api" class="api-section">
+        <div class="container">
+            <h2>Prueba la API</h2>
+            
+            <!-- Obtener Usuarios -->
+            <div class="api-card">
+                <h3>📋 Obtener Todos los Usuarios</h3>
+                <p><strong>GET</strong> <code>/usuarios</code></p>
+                <button class="btn btn-primary" onclick="getUsuarios()">Probar</button>
+                <div id="resultadoGet" class="resultado"></div>
+            </div>
+
+            <!-- Crear Usuario -->
+            <div class="api-card">
+                <h3>➕ Crear Nuevo Usuario</h3>
+                <p><strong>POST</strong> <code>/usuarios</code></p>
+                
+                <div class="form-group">
+                    <label for="nombre">Nombre:</label>
+                    <input type="text" id="nombre" placeholder="Ej: Juan Pérez">
+                </div>
+
+                <div class="form-group">
+                    <label for="email">Email:</label>
+                    <input type="email" id="email" placeholder="Ej: juan@example.com">
+                </div>
+
+                <div class="form-group">
+                    <label for="edad">Edad:</label>
+                    <input type="number" id="edad" placeholder="Ej: 25">
+                </div>
+
+                <button class="btn btn-success" onclick="crearUsuario()">Crear Usuario</button>
+                <div id="resultadoPost" class="resultado"></div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Footer -->
+    <footer id="contacto" class="footer">
+        <div class="container">
+            <p>&copy; 2026 API Usuarios Pro. Desarrollado con Go y MySQL</p>
+            <p>Versión: 1.0.0</p>
+        </div>
+    </footer>
+
+    <script src="js/app.js"></script>
+</body>
+</html>
